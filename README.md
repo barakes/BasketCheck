@@ -26,14 +26,17 @@ BasketCheck reads them every night and turns them into one answer.
     with a typo, the closest names (PostgreSQL pg_trgm, `במבה אסם` finds `במבה אוסם`).
     Each product with its cheapest and dearest price and how many branches sell it, in my branches only when given
   - `GET /api/products/{id}/prices?stores=3,7`: one product's price in each branch, cheapest first
-- [ ] My branches and my basket: the total in each branch
+  - `POST /api/basket`: my branches and my list, back the basket's total in each branch (complete baskets first,
+    and what each branch doesn't sell), and the cheapest way when buying each product where it's cheapest.
+    Nothing is saved: the list lives in the user's browser
 - [ ] The page (Angular)
 
 ## Tests
 
 - **Server (JUnit 5 + Testcontainers):** reading every chain's format (as the real files turned out to be),
   the area's cities, file names; whole imports into a real PostgreSQL with fake chain sites;
-  the API through real HTTP requests: search by words, typos and barcodes, my branches only, prices, bad requests, CORS.
+  the API through real HTTP requests: search by words, typos and barcodes, my branches only, prices, baskets
+  (totals, missing products, by the kilo, the cheapest split), bad requests, CORS.
 - **CI:** GitHub Actions runs the tests and builds the page on every push.
 
 ## Run the import on your computer
