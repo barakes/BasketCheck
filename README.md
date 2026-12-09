@@ -20,14 +20,20 @@ BasketCheck reads them every night and turns them into one answer.
   - The same barcode in two chains is one product, so they can be compared; a chain's internal codes stay its own
   - Price history kept only when a price changes (a PostgreSQL trigger), so it fits a free database
   - A chain that fails doesn't stop the others; an empty file never empties a branch
-- [ ] Product search (PostgreSQL pg_trgm, for names like "חלב תנו")
+- [x] The API (public, read-only):
+  - `GET /api/stores`: the branches in the area
+  - `GET /api/products?q=חלב תנו&stores=3,7`: search by name (every word, anywhere in it) or by barcode;
+    with a typo, the closest names (PostgreSQL pg_trgm, `במבה אסם` finds `במבה אוסם`).
+    Each product with its cheapest and dearest price and how many branches sell it, in my branches only when given
+  - `GET /api/products/{id}/prices?stores=3,7`: one product's price in each branch, cheapest first
 - [ ] My branches and my basket: the total in each branch
 - [ ] The page (Angular)
 
 ## Tests
 
-- **Server (JUnit 5 + Testcontainers):** reading every chain's format, the area's cities, file names;
-  whole imports into a real PostgreSQL with fake chain sites.
+- **Server (JUnit 5 + Testcontainers):** reading every chain's format (as the real files turned out to be),
+  the area's cities, file names; whole imports into a real PostgreSQL with fake chain sites;
+  the API through real HTTP requests: search by words, typos and barcodes, my branches only, prices, bad requests, CORS.
 - **CI:** GitHub Actions runs the tests and builds the page on every push.
 
 ## Run the import on your computer

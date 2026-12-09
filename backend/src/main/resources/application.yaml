@@ -15,3 +15,7 @@ spring:
 server:
   # Render tells the server which port to use in PORT. On your computer it's 8080.
   port: ${PORT:8080}
+
+app:
+  # The page's address, the only other site allowed to call this API from a browser.
+  frontend-origin: ${FRONTEND_ORIGIN:http://localhost:4200}
