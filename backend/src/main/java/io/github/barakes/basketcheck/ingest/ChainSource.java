@@ -19,6 +19,11 @@ public interface ChainSource {
         /** The newest PriceFull file of a branch, if the chain published one. */
         Optional<String> priceFull(int branch) throws IOException;
 
+        /** The newest PromoFull file of a branch, if the chain published one. */
+        default Optional<String> promoFull(int branch) throws IOException {
+            return Optional.empty();
+        }
+
         /** Downloads a file to a temporary file, which the caller deletes. */
         Path download(String file) throws IOException;
 

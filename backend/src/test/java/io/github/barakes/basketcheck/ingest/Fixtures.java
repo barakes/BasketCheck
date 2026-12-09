@@ -71,6 +71,51 @@ final class Fixtures {
                 """.formatted(code, nameTag, name, nameTag, price);
     }
 
+    /** A PromoFull file with the given promotions. */
+    static String promotions(String... promotions) {
+        return "<?xml version=\"1.0\" encoding=\"UTF-8\"?><Root><ChainId>1</ChainId><StoreId>7</StoreId><Promotions>"
+                + String.join("", promotions) + "</Promotions></Root>";
+    }
+
+    /** Rami Levy's way: quantity and price on the promotion, then the products. Ends next year. */
+    static String ramiLevyPromotion(String id, String description, String minQty, String price, String... codes) {
+        StringBuilder items = new StringBuilder();
+        for (String code : codes) {
+            items.append("<Item><ItemCode>").append(code).append("</ItemCode><IsGiftItem>0</IsGiftItem><ItemType>1</ItemType></Item>");
+        }
+        int nextYear = java.time.Year.now().getValue() + 1;
+        return """
+                <Promotion><PromotionId>%s</PromotionId><PromotionDescription>%s</PromotionDescription>
+                <PromotionStartDate>2026-01-01</PromotionStartDate><PromotionStartHour>00:00:00</PromotionStartHour>
+                <PromotionEndDate>%d-12-31</PromotionEndDate><PromotionEndHour>23:59:00</PromotionEndHour>
+                <RewardType>1</RewardType><MinQty>%s</MinQty><DiscountedPrice>%s</DiscountedPrice>
+                <AdditionalRestrictions><AdditionalIsCoupon>0</AdditionalIsCoupon><Clubs><ClubId>0</ClubId></Clubs>
+                <AdditionalIsTotal>0</AdditionalIsTotal></AdditionalRestrictions>
+                <PromotionItems>%s</PromotionItems></Promotion>
+                """.formatted(id, description, nextYear, minQty, price, items);
+    }
+
+    /** The others' way (Shufersal, Osher Ad...): quantity and price on each product, inside groups. */
+    static String groupedPromotion(String id, String description, String club, String coupon, String minQty,
+                                   String price, String weighted, String end, String... codes) {
+        StringBuilder items = new StringBuilder();
+        for (String code : codes) {
+            items.append("""
+                    <PromotionItem><ItemCode>%s</ItemCode><ItemType>1</ItemType><RewardType>1</RewardType>
+                    <MinQty>%s</MinQty><MaxQty/><DiscountRate>10</DiscountRate><DiscountedPrice>%s</DiscountedPrice>
+                    <bIsWeighted>%s</bIsWeighted></PromotionItem>""".formatted(code, minQty, price, weighted));
+        }
+        return """
+                <Promotion><PromotionUpdateTime>2026-12-01T00:00:00.000</PromotionUpdateTime>
+                <PromotionID>%s</PromotionID><PromotionDescription>%s</PromotionDescription>
+                <PromotionStartDateTime>2026-01-01T00:00:00.000</PromotionStartDateTime>
+                <PromotionEndDateTime>%s</PromotionEndDateTime><PromotionStartHour /><PromotionEndHour />
+                <ClubID>%s</ClubID><AdditionalIsCoupon>%s</AdditionalIsCoupon><AdditionalRestrictions /><Remarks />
+                <Groups><Group><GroupID>1</GroupID><MinPurchaseAmount></MinPurchaseAmount><PromotionItems>%s</PromotionItems>
+                </Group></Groups></Promotion>
+                """.formatted(id, description, end, club, coupon, items);
+    }
+
     static Reader reader(String xml) {
         return new StringReader(xml);
     }

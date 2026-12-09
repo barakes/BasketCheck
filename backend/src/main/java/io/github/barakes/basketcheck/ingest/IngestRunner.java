@@ -44,7 +44,7 @@ class IngestRunner implements ApplicationRunner {
         for (IngestService.ChainResult r : results) {
             if (r.error() == null) {
                 anyGood = true;
-                log.info("  {}: {} branches, {} prices", r.chain().id(), r.stores(), r.prices());
+                log.info("  {}: {} branches, {} prices, {} promotions", r.chain().id(), r.stores(), r.prices(), r.promotions());
             } else {
                 log.info("  {}: failed - {}", r.chain().id(), r.error());
             }

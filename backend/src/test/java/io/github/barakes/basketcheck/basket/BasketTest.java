@@ -41,7 +41,7 @@ class BasketTest {
     @BeforeEach
     void setUp() {
         mvc = MockMvcBuilders.webAppContextSetup(context).defaultResponseCharacterEncoding(StandardCharsets.UTF_8).build();
-        db.sql("truncate price_changes, prices, products, stores").update();
+        db.sql("truncate promotion_products, promotions, price_changes, prices, products, stores").update();
 
         shufersal = db.sql("insert into stores (chain_id, store_code, name, city) values ('shufersal', 1, 'שלי חורב', 'חיפה') returning id")
                 .query(Long.class).single();

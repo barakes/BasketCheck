@@ -36,6 +36,7 @@ final class CerberusSource implements ChainSource {
 
         return new Session() {
             private Map<Integer, String> priceFiles;
+            private Map<Integer, String> promoFiles;
 
             @Override
             public String storesFile() throws IOException {
@@ -49,6 +50,14 @@ final class CerberusSource implements ChainSource {
                     priceFiles = FileNames.newestPerBranch(list(web, listToken, "PriceFull")); // one listing for all branches
                 }
                 return Optional.ofNullable(priceFiles.get(branch));
+            }
+
+            @Override
+            public Optional<String> promoFull(int branch) throws IOException {
+                if (promoFiles == null) {
+                    promoFiles = FileNames.newestPromosPerBranch(list(web, listToken, "PromoFull"));
+                }
+                return Optional.ofNullable(promoFiles.get(branch));
             }
 
             @Override

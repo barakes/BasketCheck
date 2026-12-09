@@ -44,7 +44,7 @@ class CatalogTest {
     @BeforeEach
     void setUp() {
         mvc = MockMvcBuilders.webAppContextSetup(context).defaultResponseCharacterEncoding(StandardCharsets.UTF_8).build();
-        db.sql("truncate price_changes, prices, products, stores").update();
+        db.sql("truncate promotion_products, promotions, price_changes, prices, products, stores").update();
 
         shufersal = store("shufersal", 1, "שלי חורב", "חיפה");
         ramiLevy = store("ramilevy", 7, "צ'ק פוסט", "חיפה");

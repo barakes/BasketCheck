@@ -11,7 +11,7 @@ import java.util.regex.Pattern;
 
 /**
  * Shufersal lists its files on its own site, as plain links, by category:
- * 2 is PriceFull, 5 is Stores. storeId narrows the list to one branch.
+ * 2 is PriceFull, 4 is PromoFull, 5 is Stores. storeId narrows the list to one branch.
  */
 final class ShufersalSource implements ChainSource {
 
@@ -31,6 +31,11 @@ final class ShufersalSource implements ChainSource {
             @Override
             public Optional<String> priceFull(int branch) throws IOException {
                 return Optional.ofNullable(FileNames.newestPerBranch(links(web, 2, branch)).get(branch));
+            }
+
+            @Override
+            public Optional<String> promoFull(int branch) throws IOException {
+                return Optional.ofNullable(FileNames.newestPromosPerBranch(links(web, 4, branch)).get(branch));
             }
 
             @Override

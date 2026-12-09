@@ -29,19 +29,13 @@ public record PriceRow(String code, boolean barcode, String name, String manufac
     }
 
     static Optional<PriceRow> from(Map<String, String> v, Chain chain) {
-        String rawCode = Text.clean(v.get("itemcode"));
+        Optional<Codes.Code> code = Codes.of(v.get("itemcode"), v.get("itemtype"), chain);
         BigDecimal price = Text.number(v.get("itemprice"));
         // Rami Levy calls the name ItemNm; some chains leave it empty and fill only the description.
         String name = Text.first(v.get("itemname"), v.get("itemnm"), v.get("manufactureritemdescription"));
-        if (rawCode == null || !rawCode.matches("\\d{1,20}") || name == null
-                || price == null || price.signum() <= 0) {
+        if (code.isEmpty() || name == null || price == null || price.signum() <= 0) {
             return Optional.empty();
         }
-
-        String digits = rawCode.replaceFirst("^0+(?=\\d)", "");
-        // ItemType 0 is the chain's own code (vegetables, bakery...). Real barcodes are 8 to 14 digits.
-        boolean barcode = !"0".equals(Text.clean(v.get("itemtype"))) && digits.length() >= 8 && digits.length() <= 14;
-        String code = barcode ? digits : chain.id() + ":" + digits;
 
         BigDecimal quantity = Text.number(v.get("quantity"));
         if (quantity != null && (quantity.signum() <= 0 || quantity.precision() - quantity.scale() > 9)) {
@@ -53,8 +47,8 @@ public record PriceRow(String code, boolean barcode, String name, String manufac
         String weighted = Text.clean(v.get("bisweighted"));
 
         return Optional.of(new PriceRow(
-                code,
-                barcode,
+                code.get().code(),
+                code.get().barcode(),
                 name,
                 Text.first(v.get("manufacturername"), v.get("manufacturename")),
                 price.setScale(2, RoundingMode.HALF_UP),

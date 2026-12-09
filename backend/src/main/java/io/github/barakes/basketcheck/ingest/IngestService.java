@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.io.Reader;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -24,7 +25,10 @@ public class IngestService {
     private static final int BATCH = 1000;
 
     /** What happened to one chain. error is null when it went well. */
-    public record ChainResult(Chain chain, int stores, int prices, String error) {
+    public record ChainResult(Chain chain, int stores, int prices, int promotions, String error) {
+    }
+
+    private record BranchResult(int prices, int promotions) {
     }
 
     private final ChainSource source;
@@ -42,7 +46,7 @@ public class IngestService {
                 results.add(ingest(chain));
             } catch (IOException | RuntimeException e) {
                 log.error("{}: failed", chain.id(), e);
-                results.add(new ChainResult(chain, 0, 0, e.getMessage() == null ? e.toString() : e.getMessage()));
+                results.add(new ChainResult(chain, 0, 0, 0, e.getMessage() == null ? e.toString() : e.getMessage()));
             }
         }
         return results;
@@ -53,6 +57,7 @@ public class IngestService {
             List<StoreRow> all = read(site, site.storesFile(), StoreRow::readAll);
             int stores = 0;
             int prices = 0;
+            int promotions = 0;
             for (StoreRow store : all) {
                 Optional<String> city = Region.cityOfBranch(store);
                 if (city.isEmpty()) {
@@ -60,7 +65,9 @@ public class IngestService {
                 }
                 stores++;
                 long id = repo.saveStore(chain, store, city.get());
-                prices += ingestBranch(chain, site, store, id);
+                BranchResult branch = ingestBranch(chain, site, store, id);
+                prices += branch.prices();
+                promotions += branch.promotions();
             }
             if (stores == 0) {
                 // Probably a new way of writing the city: show what the file had, to fix Region.
@@ -71,16 +78,17 @@ public class IngestService {
                 all.forEach(s -> log.warn("{}:   branch {} | name: {} | address: {} | city: {}",
                         chain.id(), s.code(), s.name(), s.address(), s.city()));
             }
-            log.info("{}: {} branches, {} prices", chain.id(), stores, prices);
-            return new ChainResult(chain, stores, prices, null);
+            log.info("{}: {} branches, {} prices, {} promotions", chain.id(), stores, prices, promotions);
+            return new ChainResult(chain, stores, prices, promotions, null);
         }
     }
 
-    private int ingestBranch(Chain chain, ChainSource.Session site, StoreRow store, long storeId) throws IOException {
+    private BranchResult ingestBranch(Chain chain, ChainSource.Session site, StoreRow store, long storeId)
+            throws IOException {
         Optional<String> file = site.priceFull(store.code());
         if (file.isEmpty()) {
             log.warn("{}: no PriceFull file for branch {} ({})", chain.id(), store.code(), store.name());
-            return 0;
+            return new BranchResult(0, 0);
         }
         OffsetDateTime started = repo.now();
         List<PriceRow> batch = new ArrayList<>(BATCH);
@@ -100,7 +108,27 @@ public class IngestService {
                 log.info("{}: branch {} stopped selling {} products", chain.id(), store.code(), gone);
             }
         }
-        return count;
+        return new BranchResult(count, ingestPromotions(chain, site, store, storeId));
+    }
+
+    /**
+     * The branch's promotions, after its prices (they're kept only for products it sells).
+     * A broken promotions file keeps yesterday's promotions and doesn't stop the import.
+     */
+    private int ingestPromotions(Chain chain, ChainSource.Session site, StoreRow store, long storeId) {
+        try {
+            Optional<String> file = site.promoFull(store.code());
+            if (file.isEmpty()) {
+                return 0;
+            }
+            Instant now = Instant.now();
+            List<PromotionRow> rows = new ArrayList<>();
+            read(site, file.get(), reader -> PromotionRow.readAll(reader, chain, now, rows::add));
+            return repo.replacePromotions(storeId, rows);
+        } catch (IOException | RuntimeException e) {
+            log.warn("{}: promotions of branch {} not read: {}", chain.id(), store.code(), e.toString());
+            return 0;
+        }
     }
 
     private interface FileReader<T> {
