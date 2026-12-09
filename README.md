@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/barakes/BasketCheck/actions/workflows/ci.yml/badge.svg)](https://github.com/barakes/BasketCheck/actions/workflows/ci.yml)
 
+**Live:** [basketcheck.onrender.com](https://basketcheck.onrender.com) (in Hebrew; the free server sleeps when unused, so the first search can take up to a minute)
+
 **Where is my shopping basket cheapest?** Compares the real prices of the supermarkets in Haifa and the Krayot,
 for the products you actually buy, in the branches you actually go to.
 
@@ -37,7 +39,7 @@ BasketCheck reads them every night and turns them into one answer.
     products sold by weight), kept in the browser
   - The comparison: the cheapest complete basket as a shelf price label, what each other branch costs or lacks,
     and buying in several branches when that's really cheaper
-- [ ] Deploy to Render
+- [x] Live on Render, with the prices imported every night
 
 ## Deploy
 
