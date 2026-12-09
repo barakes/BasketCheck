@@ -39,6 +39,12 @@ BasketCheck reads them every night and turns them into one answer.
     and buying in several branches when that's really cheaper
 - [ ] Deploy to Render
 
+## Deploy
+
+Render: the server as a Docker web service (`backend/`), the page as a static site (`frontend/`, with a rewrite
+of `/*` to `/index.html`). Neon for PostgreSQL. The server needs `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` and
+`FRONTEND_ORIGIN`, set in Render only; the nightly import gets the same database details from GitHub's secrets.
+
 ## Tests
 
 - **Server (JUnit 5 + Testcontainers):** reading every chain's format (as the real files turned out to be),
