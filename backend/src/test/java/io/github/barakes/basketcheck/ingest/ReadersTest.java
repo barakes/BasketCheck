@@ -49,6 +49,25 @@ class ReadersTest {
         assertEquals(Optional.empty(), Region.cityOf(null));
     }
 
+    @Test
+    void cityFromTheNameWhenTheFileHasNone() {
+        assertEquals(Optional.of("טירת כרמל"), Region.cityOfBranch(new StoreRow(1, "יוחננוף טירת כרמל", null, "0")));
+        assertEquals(Optional.of("קריית ביאליק"), Region.cityOfBranch(new StoreRow(2, "יוחננוף ק. ביאליק", null, "0")));
+        assertEquals(Optional.of("קריית מוצקין"), Region.cityOfBranch(new StoreRow(3, "סניף צור שלום", "דרך עכו 1 קרית-מוצקין", "")));
+        assertEquals(Optional.of("חיפה"), Region.cityOfBranch(new StoreRow(4, "יוחננוף חיפה", null, null)));
+        // Yochananof's real branch: no city anywhere, only the shopping area's name.
+        assertEquals(Optional.of("חיפה"), Region.cityOfBranch(new StoreRow(13, "חוצות המפרץ", "החרושת 10 חוצות המפרץ", "0")));
+        assertEquals(Optional.empty(), Region.cityOfBranch(new StoreRow(39, "קרית שמונה", "שדרות תל חי 93", "0")));
+        assertEquals(Optional.empty(), Region.cityOfBranch(new StoreRow(5, "יוחננוף ראשון לציון", "רחוב הנשר 5", "0")));
+        assertEquals(Optional.empty(), Region.cityOfBranch(new StoreRow(6, "יוחננוף רמת השרון", null, "0")));
+    }
+
+    @Test
+    void aWrittenCityIsTrustedOverTheName() {
+        // A branch called "Haifa Road" in Tel Aviv stays in Tel Aviv.
+        assertEquals(Optional.empty(), Region.cityOfBranch(new StoreRow(1, "דרך חיפה", null, "תל אביב")));
+    }
+
     // ---- stores ----
 
     @Test
@@ -217,6 +236,22 @@ class ReadersTest {
                 "Stores7290058140886-202612080500.xml",
                 "Stores7290058140886-202612090500.xml",
                 "PriceFull7290058140886-001-202612100010.gz")));
+    }
+
+    @Test
+    void shufersalStoresFileWithADashInItsTime() {
+        String link = "https://pricesprodpublic.blob.core.windows.net/stores/Stores7290027600007-000-20261209-020.gz?sv=2014-02-14&sr=b&sig=x";
+        assertEquals(Optional.of(link), FileNames.newestStores(List.of(
+                "https://pricesprodpublic.blob.core.windows.net/stores/Stores7290027600007-000-20261208-020.gz?sv=1",
+                link)));
+    }
+
+    @Test
+    void priceFileWithADashInItsTime() {
+        Map<Integer, String> newest = FileNames.newestPerBranch(List.of(
+                "PriceFull7290027600007-001-20261209-020.gz",
+                "PriceFull7290027600007-001-20261208-230.gz"));
+        assertEquals("PriceFull7290027600007-001-20261209-020.gz", newest.get(1));
     }
 
     // ---- the sites' pages ----

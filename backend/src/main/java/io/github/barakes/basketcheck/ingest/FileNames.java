@@ -10,13 +10,15 @@ import java.util.regex.Pattern;
 /**
  * What a chain file's name tells: e.g. PriceFull7290058140886-001-202412090010.gz
  * is the full price list of branch 1, from 2024-12-09 00:10.
+ * The time is written either way: 202412090010, or 20241209-010 (Shufersal's Stores file).
  */
 public final class FileNames {
 
-    // chain-branch-time, or chain-subchain-branch-time: the branch is always the number right before the time.
+    // chain-branch-time, or chain-subchain-branch-time: the branch is always the number right before the time,
+    // and the time starts with the date (20YYMMDD), then the hour, with or without a dash between them.
     private static final Pattern PRICE_FULL =
-            Pattern.compile("(?i)pricefull\\d+(?:-\\d+)*?-(\\d+)-(\\d{12,14})");
-    private static final Pattern STORES = Pattern.compile("(?i)^stores.*-(\\d{12,14})\\.");
+            Pattern.compile("(?i)pricefull\\d+(?:-\\d+)*?-(\\d+)-(20\\d{6})-?(\\d{0,6})");
+    private static final Pattern STORES = Pattern.compile("(?i)^stores.*?-(20\\d{6})-?(\\d{0,6})\\.");
 
     private FileNames() {
     }
@@ -43,7 +45,7 @@ public final class FileNames {
                 continue;
             }
             int branch = Integer.parseInt(m.group(1));
-            String time = m.group(2);
+            String time = m.group(2) + m.group(3);
             if (time.compareTo(times.getOrDefault(branch, "")) > 0) {
                 times.put(branch, time);
                 newest.put(branch, link);
@@ -58,8 +60,8 @@ public final class FileNames {
         String bestTime = "";
         for (String link : links) {
             Matcher m = STORES.matcher(nameOf(link));
-            if (m.find() && m.group(1).compareTo(bestTime) > 0) {
-                bestTime = m.group(1);
+            if (m.find() && (m.group(1) + m.group(2)).compareTo(bestTime) > 0) {
+                bestTime = m.group(1) + m.group(2);
                 best = link;
             }
         }

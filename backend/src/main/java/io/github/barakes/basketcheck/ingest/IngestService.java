@@ -54,7 +54,7 @@ public class IngestService {
             int stores = 0;
             int prices = 0;
             for (StoreRow store : all) {
-                Optional<String> city = Region.cityOf(store.city());
+                Optional<String> city = Region.cityOfBranch(store);
                 if (city.isEmpty()) {
                     continue;
                 }
@@ -67,6 +67,9 @@ public class IngestService {
                 TreeMap<String, Integer> cities = new TreeMap<>();
                 all.forEach(s -> cities.merge(String.valueOf(s.city()), 1, Integer::sum));
                 log.warn("{}: none of its {} branches is in our area. Cities in the file: {}", chain.id(), all.size(), cities);
+                // And every branch as the file describes it, to see where the city hides.
+                all.forEach(s -> log.warn("{}:   branch {} | name: {} | address: {} | city: {}",
+                        chain.id(), s.code(), s.name(), s.address(), s.city()));
             }
             log.info("{}: {} branches, {} prices", chain.id(), stores, prices);
             return new ChainResult(chain, stores, prices, null);
