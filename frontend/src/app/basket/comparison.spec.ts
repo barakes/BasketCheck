@@ -8,6 +8,7 @@ const store = (storeId: number, total: number, missing: number[] = []): StoreBas
   storeName: 'סניף ' + storeId,
   city: 'חיפה',
   total,
+  saving: 0,
   lines: [],
   missing,
 });
@@ -19,6 +20,7 @@ const pick = (productId: number, storeId: number, total: number) => ({
   quantity: 1,
   price: total,
   total,
+  promotion: null,
 });
 
 describe('what the comparison says', () => {

@@ -30,7 +30,10 @@ const answer: Comparison = {
       storeName: "צ'ק פוסט",
       city: 'חיפה',
       total: 13,
-      lines: [{ productId: 10, name: 'חלב תנובה 3%', quantity: 2, price: 6.5, total: 13 }],
+      saving: 0,
+      lines: [
+        { productId: 10, name: 'חלב תנובה 3%', quantity: 2, price: 6.5, total: 13, regularTotal: 13, promotion: null },
+      ],
       missing: [],
     },
     {
@@ -40,11 +43,16 @@ const answer: Comparison = {
       storeName: 'שלי חורב',
       city: 'חיפה',
       total: 14.2,
+      saving: 0,
       lines: [],
       missing: [],
     },
   ],
-  split: { total: 13, picks: [{ productId: 10, name: '', storeId: 3, quantity: 2, price: 6.5, total: 13 }], missing: [] },
+  split: {
+    total: 13,
+    picks: [{ productId: 10, name: '', storeId: 3, quantity: 2, price: 6.5, total: 13, promotion: null }],
+    missing: [],
+  },
 };
 
 describe('the basket page', () => {
@@ -163,6 +171,33 @@ describe('the basket page', () => {
     const others = page.querySelector('.others')!.textContent!;
     expect(others).toContain('אותו מחיר');
     expect(others).not.toContain('0.00');
+  });
+
+  it('shows the promotions used, and what they save', async () => {
+    localStorage.setItem('basketcheck.stores', '[3,1]');
+    TestBed.inject(MyBasket).add(milk, '1 ליטר');
+    const { fixture, page } = await open();
+    page.querySelector<HTMLButtonElement>('button.compare')!.click();
+    const withDeal: Comparison = {
+      ...answer,
+      stores: [
+        {
+          ...answer.stores[0],
+          total: 12,
+          saving: 1,
+          lines: [{ ...answer.stores[0].lines[0], total: 12, promotion: 'חלב 2 ב-12' }],
+        },
+        answer.stores[1],
+      ],
+    };
+    http.expectOne('/api/basket').flush(withDeal);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const winner = page.querySelector('.winner')!.textContent!.replace(/\s+/g, ' ');
+    expect(winner).toContain('כולל מבצעים שחוסכים 1.00 ₪');
+    expect(winner).toContain('במבצע: חלב 2 ב-12');
+    expect(page.querySelector('.lines s')!.textContent).toBe('13.00');
   });
 
   it('marks the answer as out of date when the list changes', async () => {

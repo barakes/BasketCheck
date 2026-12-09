@@ -62,10 +62,14 @@ export class ComparisonView {
 
   /** The split's picks, grouped by branch: what to buy where. */
   protected readonly splitByStore = computed(() => {
-    const groups = new Map<number, { store: StoreBasket | undefined; names: string[]; total: number }>();
+    const groups = new Map<
+      number,
+      { store: StoreBasket | undefined; names: string[]; promotions: string[]; total: number }
+    >();
     for (const p of this.answer().split.picks) {
-      const g = groups.get(p.storeId) ?? { store: this.storeOf(p.storeId), names: [], total: 0 };
+      const g = groups.get(p.storeId) ?? { store: this.storeOf(p.storeId), names: [], promotions: [], total: 0 };
       g.names.push(this.nameOf(p.productId));
+      if (p.promotion && !g.promotions.includes(p.promotion)) g.promotions.push(p.promotion);
       g.total = Math.round((g.total + p.total) * 100) / 100;
       groups.set(p.storeId, g);
     }

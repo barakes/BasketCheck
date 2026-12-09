@@ -94,6 +94,30 @@ class BasketTest {
     }
 
     @Test
+    void promotionsOnNow() throws Exception {
+        long promo = db.sql("""
+                        insert into promotions (store_id, chain_promotion_id, description, ends_at, min_qty, bundle_price)
+                        values (?, 'p1', 'חלב 2 ב-12', now() + interval '1 day', 2, 12) returning id
+                        """).params(shufersal).query(Long.class).single();
+        db.sql("insert into promotion_products (promotion_id, product_id) values (?, ?)").params(promo, milk).update();
+        // One that ended yesterday changes nothing.
+        long old = db.sql("""
+                        insert into promotions (store_id, chain_promotion_id, description, ends_at, min_qty, bundle_price)
+                        values (?, 'p0', 'חלב 2 ב-5', now() - interval '1 day', 2, 5) returning id
+                        """).params(shufersal).query(Long.class).single();
+        db.sql("insert into promotion_products (promotion_id, product_id) values (?, ?)").params(old, milk).update();
+
+        basket("""
+                {"stores": [%d], "items": [{"productId": %d, "quantity": 2}]}
+                """.formatted(shufersal, milk))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.stores[0].total").value(12.00))
+                .andExpect(jsonPath("$.stores[0].saving").value(1.80))
+                .andExpect(jsonPath("$.stores[0].lines[0].promotion").value("חלב 2 ב-12"))
+                .andExpect(jsonPath("$.stores[0].lines[0].regularTotal").value(13.80));
+    }
+
+    @Test
     void basketsThatMakeNoSense() throws Exception {
         String item = "{\"productId\": %d, \"quantity\": 1}".formatted(milk);
         basket("{\"stores\": [], \"items\": [" + item + "]}").andExpect(status().isBadRequest());

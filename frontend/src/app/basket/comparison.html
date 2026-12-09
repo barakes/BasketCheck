@@ -13,6 +13,9 @@
       @if (result.saving > 0) {
         <p class="saving">{{ shekels(result.saving) }} ₪ פחות מהסניף היקר ברשימה שלכם</p>
       }
+      @if (best.saving > 0) {
+        <p>כולל מבצעים שחוסכים {{ shekels(best.saving) }} ₪</p>
+      }
       <details>
         <summary>פירוט</summary>
         <ul class="lines">
@@ -20,7 +23,15 @@
             <li>
               <span>{{ line.name }}</span>
               <span class="calc">{{ amount(line.quantity, weighted(line.productId)) }} × {{ shekels(line.price) }}</span>
-              <span class="num">{{ shekels(line.total) }}</span>
+              <span class="num">
+                @if (line.promotion) {
+                  <s>{{ shekels(line.regularTotal) }}</s>
+                }
+                {{ shekels(line.total) }}
+              </span>
+              @if (line.promotion) {
+                <span class="deal">במבצע: {{ line.promotion }}</span>
+              }
             </li>
           }
         </ul>
@@ -44,6 +55,9 @@
               <span class="num">{{ shekels(group.total) }} ₪</span>
             </p>
             <p class="muted">{{ group.names.join(', ') }}</p>
+            @if (group.promotions.length) {
+              <p class="muted">במבצע: {{ group.promotions.join(', ') }}</p>
+            }
           </li>
         }
       </ul>
@@ -56,6 +70,9 @@
         <li class="row" [class.partial]="store.missing.length">
           <div class="who">
             <strong>{{ store.chainName }}</strong> {{ store.storeName }}, {{ store.city }}
+            @if (store.saving > 0) {
+              <p class="muted small">כולל מבצעים שחוסכים {{ shekels(store.saving) }} ₪</p>
+            }
             @if (store.missing.length) {
               <p class="missing">
                 חסר כאן:

@@ -64,6 +64,7 @@ public class BasketController {
             throw new Errors.BadRequest("Unknown product");
         }
 
-        return BasketMath.compare(stores, names, quantity, repo.prices(storeIds, quantity.keySet()));
+        return BasketMath.compare(stores, names, quantity, repo.prices(storeIds, quantity.keySet()),
+                repo.promotions(storeIds, quantity.keySet()));
     }
 }

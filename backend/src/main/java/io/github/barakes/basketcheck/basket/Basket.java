@@ -21,26 +21,36 @@ public final class Basket {
     public record Price(long storeId, long productId, BigDecimal price) {
     }
 
+    /** A promotion in one branch: minQty of these products together for bundlePrice. */
+    public record Promotion(long id, long storeId, String description, int minQty, BigDecimal bundlePrice,
+                            List<Long> productIds) {
+    }
+
     /** The whole answer: every branch's basket, best first, and the cheapest way when buying in several. */
     public record Answer(List<StoreBasket> stores, Split split) {
     }
 
     /**
      * The basket in one branch. missing is what this branch doesn't sell: its total is only for the rest,
-     * so a branch with missing products is ranked after the complete ones.
+     * so a branch with missing products is ranked after the complete ones. saving is what its promotions take off.
      */
     public record StoreBasket(long storeId, String chainId, String chainName, String storeName, String city,
-                              BigDecimal total, List<Line> lines, List<Long> missing) {
+                              BigDecimal total, BigDecimal saving, List<Line> lines, List<Long> missing) {
     }
 
-    public record Line(long productId, String name, BigDecimal quantity, BigDecimal price, BigDecimal total) {
+    /**
+     * One product in one branch. price is the shelf price; total is what the line costs, after a promotion when one
+     * applies (then promotion is its description, and regularTotal what it would have cost without it).
+     */
+    public record Line(long productId, String name, BigDecimal quantity, BigDecimal price, BigDecimal total,
+                       BigDecimal regularTotal, String promotion) {
     }
 
-    /** Each product from the branch where it's cheapest, among the user's branches. */
+    /** Each product from the branch where its line is cheapest, among the user's branches. */
     public record Split(BigDecimal total, List<Pick> picks, List<Long> missing) {
     }
 
     public record Pick(long productId, String name, long storeId, BigDecimal quantity, BigDecimal price,
-                       BigDecimal total) {
+                       BigDecimal total, String promotion) {
     }
 }

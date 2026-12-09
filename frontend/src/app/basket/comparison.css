@@ -76,6 +76,23 @@ summary {
   opacity: 0.75;
 }
 
+.lines s {
+  opacity: 0.6;
+  margin-inline-end: 4px;
+}
+
+.deal {
+  grid-column: 1 / -1;
+  margin-top: -2px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.small {
+  font-size: 14px;
+  margin: 2px 0 0;
+}
+
 .num {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;

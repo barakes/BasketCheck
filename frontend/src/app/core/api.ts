@@ -27,12 +27,15 @@ export interface Product {
   storeCount: number;
 }
 
+/** One product in one branch: price is the shelf price, total is after a promotion when one applies. */
 export interface Line {
   productId: number;
   name: string;
   quantity: number;
   price: number;
   total: number;
+  regularTotal: number;
+  promotion: string | null;
 }
 
 /** The basket in one branch; its total doesn't include what's missing there. */
@@ -43,6 +46,8 @@ export interface StoreBasket {
   storeName: string;
   city: string;
   total: number;
+  /** What this branch's promotions take off the list. */
+  saving: number;
   lines: Line[];
   missing: number[];
 }
@@ -54,6 +59,7 @@ export interface Pick {
   quantity: number;
   price: number;
   total: number;
+  promotion: string | null;
 }
 
 /** Every branch's basket (best first), and the cheapest way when buying in several. */

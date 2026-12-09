@@ -24,6 +24,8 @@ BasketCheck reads them every night and turns them into one answer.
   - The same barcode in two chains is one product, so they can be compared; a chain's internal codes stay its own
   - Price history kept only when a price changes (a PostgreSQL trigger), so it fits a free database
   - A chain that fails doesn't stop the others; an empty file never empties a branch
+  - Promotions too, in both of the chains' formats: only what any shopper gets (no club-only prices, coupons,
+    whole-basket deals or gifts), replaced every night
 - [x] The API (public, read-only):
   - `GET /api/stores`: the branches in the area
   - `GET /api/products?q=חלב תנו&stores=3,7`: search by name (every word, anywhere in it) or by barcode;
@@ -32,6 +34,8 @@ BasketCheck reads them every night and turns them into one answer.
   - `GET /api/products/{id}/prices?stores=3,7`: one product's price in each branch, cheapest first
   - `POST /api/basket`: my branches and my list, back the basket's total in each branch (complete baskets first,
     and what each branch doesn't sell), and the cheapest way when buying each product where it's cheapest.
+    Promotions count: "4 for 10", also mixed ("any 4 of these"), the dearest units into the bundles as at the till,
+    the better promotion when two share a product
     Nothing is saved: the list lives in the user's browser
 - [x] The page (Angular 22, in Hebrew, phone first):
   - My branches: chosen from the area's branches by city, kept in the browser
