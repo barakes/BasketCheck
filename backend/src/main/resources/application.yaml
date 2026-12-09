@@ -1,3 +1,17 @@
 spring:
   application:
     name: basketcheck
+  datasource:
+    # From environment variables only (IntelliJ run configuration, Render, GitHub secrets). Never in this file.
+    url: ${DB_URL:}
+    username: ${DB_USERNAME:}
+    password: ${DB_PASSWORD:}
+  jpa:
+    hibernate:
+      # Flyway creates the tables; Hibernate only checks that the code matches them.
+      ddl-auto: validate
+    open-in-view: false
+
+server:
+  # Render tells the server which port to use in PORT. On your computer it's 8080.
+  port: ${PORT:8080}

@@ -1,0 +1,4 @@
+# The nightly import: no web server, just import and close (see IngestRunner).
+spring:
+  main:
+    web-application-type: none
