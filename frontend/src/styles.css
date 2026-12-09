@@ -1,1 +1,148 @@
-/* You can add global styles to this file, and also import other style files */
+@import '@fontsource/ibm-plex-sans-hebrew/400.css';
+@import '@fontsource/ibm-plex-sans-hebrew/600.css';
+@import '@fontsource/ibm-plex-sans-hebrew/700.css';
+@import '@fontsource/karantina/700.css';
+
+/*
+ * A supermarket aisle: cool shelf light, dark ink, green for what can be done,
+ * and the shelf's yellow price label kept for one thing only: the totals.
+ */
+:root {
+  --ground: #f2f5f3;
+  --card: #ffffff;
+  --ink: #15201b;
+  --muted: #56645c;
+  --line: #d3dbd5;
+  --action: #1f6b4a;
+  --action-ink: #ffffff;
+  --action-soft: #e1efe7;
+  --tag: #ffd43b;
+  --tag-ink: #15201b;
+  --missing: #b3261e;
+  --missing-soft: #fbe9e7;
+  --focus: #2f6fdb;
+  --display: 'Karantina', 'IBM Plex Sans Hebrew', sans-serif;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #101714;
+    --card: #18211d;
+    --ink: #e7eee9;
+    --muted: #9db0a5;
+    --line: #2b3832;
+    --action: #6fcf9f;
+    --action-ink: #0d1a13;
+    --action-soft: #1c3428;
+    --tag: #f5c518;
+    --tag-ink: #15201b;
+    --missing: #f2958c;
+    --missing-soft: #3a211e;
+    --focus: #8cb4ff;
+    color-scheme: dark;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: 'IBM Plex Sans Hebrew', 'Segoe UI', Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.2;
+}
+
+h1 {
+  font-size: 26px;
+}
+
+h2 {
+  font-size: 20px;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: var(--action);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--action);
+  color: var(--action-ink);
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.button.quiet {
+  background: transparent;
+  color: var(--action);
+  border: 1px solid var(--line);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.note {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--action-soft);
+}
+
+.error {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--missing-soft);
+  color: var(--missing);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

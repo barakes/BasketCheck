@@ -1,0 +1,127 @@
+@if (stores.count() === 0) {
+  <section class="start">
+    <h1>איפה הסל שלכם הכי זול?</h1>
+    <p>
+      משווים את המחירים של שופרסל, רמי לוי, אושר עד ויוחננוף בחיפה ובקריות, לפי המוצרים שאתם קונים, בסניפים
+      שאתם מגיעים אליהם.
+    </p>
+    <a class="button" routerLink="/branches">קודם, בוחרים סניפים</a>
+  </section>
+} @else {
+  <h1>הסל שלי</h1>
+
+  <form class="search" role="search" (submit)="$event.preventDefault(); search()">
+    <label for="q" class="visually-hidden">חיפוש מוצר</label>
+    <input
+      id="q"
+      type="search"
+      autocomplete="off"
+      enterkeyhint="search"
+      placeholder="חפשו מוצר או ברקוד, למשל: חלב תנובה"
+      [value]="query()"
+      (input)="typed($any($event.target).value)"
+    />
+  </form>
+
+  @if (searchFailed()) {
+    <p class="error">החיפוש לא הצליח. נסו שוב בעוד רגע.</p>
+  } @else if (results(); as found) {
+    @if (found.length === 0) {
+      <p class="muted">לא מצאנו מוצר כזה בסניפים שלכם. נסו מילה אחרת, או חלק מהשם.</p>
+    } @else {
+      <ul class="found" aria-label="תוצאות החיפוש">
+        @for (p of found; track p.id) {
+          <li>
+            <div class="what">
+              <span class="name">{{ p.name }}</span>
+              @if (details(p); as d) {
+                <span class="muted small">{{ d }}</span>
+              }
+              <span class="small">
+                <span class="num">{{ priceRange(p.minPrice, p.maxPrice) }} ₪</span>
+                <span class="muted">, {{ inBranches(p.storeCount) }}</span>
+              </span>
+            </div>
+            <div class="take">
+              @if (basket.quantityOf(p.id); as q) {
+                <span class="have">{{ amount(q, p.weighted) }} בסל</span>
+              }
+              <button
+                type="button"
+                class="button add"
+                [disabled]="!basket.quantityOf(p.id) && basket.full()"
+                (click)="add(p)"
+                [attr.aria-label]="(basket.quantityOf(p.id) ? 'עוד אחד לסל: ' : 'הוספה לסל: ') + p.name"
+              >
+                {{ basket.quantityOf(p.id) ? 'עוד' : 'הוספה' }}
+              </button>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  }
+  @if (searching()) {
+    <p class="muted" aria-live="polite">מחפשים...</p>
+  }
+
+  <section class="list" aria-labelledby="list-title">
+    <div class="list-head">
+      <h2 id="list-title">הרשימה ({{ basket.count() }})</h2>
+      @if (basket.count()) {
+        <button type="button" class="link" (click)="clear()">ניקוי הרשימה</button>
+      }
+    </div>
+
+    @if (basket.count() === 0) {
+      <p class="muted">הרשימה ריקה. חפשו מוצר והוסיפו אותו.</p>
+    } @else {
+      <ul>
+        @for (item of basket.items(); track item.productId) {
+          <li>
+            <div class="what">
+              <span class="name">{{ item.name }}</span>
+              @if (item.size) {
+                <span class="muted small">{{ item.size }}</span>
+              }
+            </div>
+            <div class="stepper" role="group" [attr.aria-label]="'כמות: ' + item.name">
+              <button type="button" (click)="basket.change(item.productId, -step(item.weighted))" aria-label="פחות">−</button>
+              <span class="num" aria-live="polite">{{ amount(item.quantity, item.weighted) }}</span>
+              <button type="button" (click)="basket.change(item.productId, step(item.weighted))" aria-label="יותר">+</button>
+            </div>
+          </li>
+        }
+      </ul>
+      @if (basket.full()) {
+        <p class="muted">הגעתם ל־{{ maxItems }} מוצרים, המספר המרבי ברשימה.</p>
+      }
+
+      <button type="button" class="button compare" [disabled]="comparing()" (click)="compare()">
+        @if (comparing()) {
+          משווים...
+        } @else if (answer() && !stale()) {
+          להשוות שוב
+        } @else {
+          השוואה ב־{{ branches(stores.count()) }}
+        }
+      </button>
+    }
+  </section>
+
+  @if (slow()) {
+    <p class="note">{{ waking }}</p>
+  }
+  @if (compareFailed()) {
+    <p class="error">ההשוואה לא הצליחה. נסו שוב בעוד רגע.</p>
+  }
+
+  @if (answer(); as a) {
+    @if (stale()) {
+      <p class="note">הרשימה או הסניפים השתנו מאז ההשוואה. לחצו על כפתור ההשוואה כדי לעדכן.</p>
+    }
+    <div [class.old]="stale()">
+      <app-comparison [answer]="a" [items]="basket.items()" />
+    </div>
+  }
+}

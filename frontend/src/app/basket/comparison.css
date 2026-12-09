@@ -1,0 +1,169 @@
+.results {
+  display: grid;
+  gap: 16px;
+}
+
+/* The shelf label: the one loud thing on the page. */
+.tag {
+  position: relative;
+  padding: 16px 18px 12px;
+  background: var(--tag);
+  color: var(--tag-ink);
+  border-radius: 4px 4px 14px 14px;
+  border-top: 6px solid var(--tag-ink);
+}
+
+.tag p {
+  margin: 0;
+}
+
+.label {
+  font-weight: 700;
+}
+
+.where {
+  font-size: 18px;
+}
+
+.total {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-family: var(--display);
+  line-height: 0.9;
+  margin: 6px 0 4px !important;
+}
+
+.sum {
+  font-size: clamp(72px, 22vw, 112px);
+}
+
+.nis {
+  font-size: 44px;
+}
+
+.saving {
+  font-weight: 600;
+}
+
+details {
+  margin-top: 8px;
+}
+
+summary {
+  cursor: pointer;
+  font-weight: 600;
+  width: max-content;
+}
+
+.lines {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 8px 0 0;
+  border-top: 1px dashed currentColor;
+  display: grid;
+  gap: 4px;
+  font-size: 15px;
+}
+
+.lines li {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 12px;
+}
+
+.calc {
+  opacity: 0.75;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.split {
+  padding: 14px 16px;
+  border: 2px solid var(--action);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.split h3 {
+  font-size: 18px;
+}
+
+.split > p {
+  margin: 4px 0 0;
+}
+
+.split ul {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.split li p {
+  margin: 0;
+}
+
+.stop {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.others {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+}
+
+.missing {
+  margin: 4px 0 0;
+  color: var(--missing);
+  font-size: 15px;
+}
+
+.price {
+  display: grid;
+  justify-items: end;
+  text-align: end;
+  flex: none;
+}
+
+.small-tag {
+  font-family: var(--display);
+  font-size: 34px;
+  line-height: 1;
+  padding: 2px 8px;
+  background: var(--tag);
+  color: var(--tag-ink);
+  border-radius: 2px 2px 8px 8px;
+}
+
+.partial .small-tag {
+  background: transparent;
+  color: var(--ink);
+  border: 1px dashed var(--line);
+}
+
+.without,
+.more {
+  font-size: 13px;
+  white-space: nowrap;
+}

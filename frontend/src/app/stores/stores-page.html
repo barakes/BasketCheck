@@ -1,0 +1,60 @@
+<h1>הסניפים שלי</h1>
+<p class="lead">
+  סמנו את הסניפים שאתם קונים בהם, או שנוח לכם להגיע אליהם. הסל יושווה רק ביניהם. שלושה עד חמישה סניפים
+  נותנים השוואה טובה.
+</p>
+
+<p class="chosen" aria-live="polite">
+  @if (mine.count() === 0) {
+    עוד לא נבחרו סניפים
+  } @else if (mine.count() === 1) {
+    נבחר סניף אחד
+  } @else {
+    נבחרו {{ mine.count() }} סניפים
+  }
+  @if (mine.full()) {
+    <span class="muted">(אפשר עד {{ max }})</span>
+  }
+  @if (mine.count()) {
+    <a class="button go" routerLink="/">לסל</a>
+  }
+</p>
+
+@if (loading()) {
+  <p class="muted">טוענים את הסניפים...</p>
+  @if (slow()) {
+    <p class="note">{{ waking }}</p>
+  }
+} @else if (failed()) {
+  <p class="error">
+    לא הצלחנו לטעון את הסניפים.
+    <button type="button" class="button quiet" (click)="load()">לנסות שוב</button>
+  </p>
+} @else {
+  @for (group of groups(); track group.city) {
+    <section class="city" [attr.aria-labelledby]="'city-' + $index">
+      <h2 [id]="'city-' + $index">{{ group.city }}</h2>
+      <ul>
+        @for (store of group.stores; track store.id) {
+          <li>
+            <label [class.on]="mine.has(store.id)">
+              <input
+                type="checkbox"
+                [checked]="mine.has(store.id)"
+                [disabled]="!mine.has(store.id) && mine.full()"
+                (change)="mine.toggle(store.id)"
+              />
+              <span class="what">
+                <strong>{{ store.chainName }}</strong>
+                <span>{{ store.name }}</span>
+                @if (store.address) {
+                  <span class="muted">{{ store.address }}</span>
+                }
+              </span>
+            </label>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+}

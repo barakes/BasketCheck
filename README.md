@@ -29,7 +29,13 @@ BasketCheck reads them every night and turns them into one answer.
   - `POST /api/basket`: my branches and my list, back the basket's total in each branch (complete baskets first,
     and what each branch doesn't sell), and the cheapest way when buying each product where it's cheapest.
     Nothing is saved: the list lives in the user's browser
-- [ ] The page (Angular)
+- [x] The page (Angular 22, in Hebrew, phone first):
+  - My branches: chosen from the area's branches by city, kept in the browser
+  - Search as you type, each product with its price range in my branches; the list with + and − (half kilos for
+    products sold by weight), kept in the browser
+  - The comparison: the cheapest complete basket as a shelf price label, what each other branch costs or lacks,
+    and buying in several branches when that's really cheaper
+- [ ] Deploy to Render
 
 ## Tests
 
@@ -37,6 +43,8 @@ BasketCheck reads them every night and turns them into one answer.
   the area's cities, file names; whole imports into a real PostgreSQL with fake chain sites;
   the API through real HTTP requests: search by words, typos and barcodes, my branches only, prices, baskets
   (totals, missing products, by the kilo, the cheapest split), bad requests, CORS.
+- **Page (Vitest, 29 tests):** prices and amounts in Hebrew, my branches and my list (kept, limited, broken storage),
+  the branches page, search and adding, the comparison and when it's out of date.
 - **CI:** GitHub Actions runs the tests and builds the page on every push.
 
 ## Run the import on your computer

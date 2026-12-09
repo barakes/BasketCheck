@@ -1,0 +1,84 @@
+@let result = v();
+
+<section class="results" aria-labelledby="results-title">
+  <h2 id="results-title" class="visually-hidden">תוצאות ההשוואה</h2>
+
+  @if (result.best; as best) {
+    <article class="tag winner">
+      <p class="label">הכי זול לכל הרשימה</p>
+      <p class="where">
+        <strong>{{ best.chainName }}</strong> {{ best.storeName }}, {{ best.city }}
+      </p>
+      <p class="total"><span class="sum">{{ shekels(best.total) }}</span><span class="nis">₪</span></p>
+      @if (result.saving > 0) {
+        <p class="saving">{{ shekels(result.saving) }} ₪ פחות מהסניף היקר ברשימה שלכם</p>
+      }
+      <details>
+        <summary>פירוט</summary>
+        <ul class="lines">
+          @for (line of best.lines; track line.productId) {
+            <li>
+              <span>{{ line.name }}</span>
+              <span class="calc">{{ amount(line.quantity, weighted(line.productId)) }} × {{ shekels(line.price) }}</span>
+              <span class="num">{{ shekels(line.total) }}</span>
+            </li>
+          }
+        </ul>
+      </details>
+    </article>
+  } @else {
+    <p class="note">אף סניף מהסניפים שלכם לא מוכר את כל הרשימה. כך זה נראה בכל אחד:</p>
+  }
+
+  @if (result.splitWorthIt) {
+    <article class="split">
+      <h3>לקנות {{ splitByStore().length === 2 ? 'בשני' : 'ב־' + splitByStore().length }} סניפים: {{ shekels(answer().split.total) }} ₪</h3>
+      @if (result.splitSaving > 0) {
+        <p class="muted">חוסך עוד {{ shekels(result.splitSaving) }} ₪, אם נוח לכם לעבור ביותר ממקום אחד.</p>
+      }
+      <ul>
+        @for (group of splitByStore(); track $index) {
+          <li>
+            <p class="stop">
+              <strong>{{ group.store?.chainName }} {{ group.store?.storeName }}</strong>
+              <span class="num">{{ shekels(group.total) }} ₪</span>
+            </p>
+            <p class="muted">{{ group.names.join(', ') }}</p>
+          </li>
+        }
+      </ul>
+    </article>
+  }
+
+  @if (result.others.length) {
+    <ol class="others">
+      @for (store of result.others; track store.storeId) {
+        <li class="row" [class.partial]="store.missing.length">
+          <div class="who">
+            <strong>{{ store.chainName }}</strong> {{ store.storeName }}, {{ store.city }}
+            @if (store.missing.length) {
+              <p class="missing">
+                חסר כאן:
+                @for (id of store.missing; track id; let last = $last) {
+                  {{ nameOf(id) }}{{ last ? '' : ', ' }}
+                }
+              </p>
+            }
+          </div>
+          <div class="price">
+            <span class="small-tag">{{ shekels(store.total) }} ₪</span>
+            @if (store.missing.length) {
+              <span class="muted without">בלי החסרים</span>
+            } @else if (result.best) {
+              @if (store.total === result.best.total) {
+                <span class="muted more">אותו מחיר</span>
+              } @else {
+                <span class="muted more">יקר ב־{{ shekels(store.total - result.best.total) }} ₪</span>
+              }
+            }
+          </div>
+        </li>
+      }
+    </ol>
+  }
+</section>

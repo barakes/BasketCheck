@@ -1,0 +1,170 @@
+.start {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  padding: 24px 0;
+}
+
+.start h1 {
+  font-family: var(--display);
+  font-size: clamp(52px, 14vw, 84px);
+  line-height: 0.95;
+  font-weight: 700;
+}
+
+.start p {
+  margin: 0;
+  max-width: 52ch;
+}
+
+h1 {
+  margin-bottom: 12px;
+}
+
+.search input {
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: var(--card);
+  font-size: 18px;
+}
+
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.found {
+  margin-top: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  overflow: hidden;
+}
+
+.found li,
+.list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+}
+
+.found li + li,
+.list li + li {
+  border-top: 1px solid var(--line);
+}
+
+.what {
+  display: grid;
+  min-width: 0;
+}
+
+.name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.small {
+  font-size: 15px;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.take {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.have {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--action);
+  white-space: nowrap;
+}
+
+.add {
+  flex: none;
+  min-height: 40px;
+  padding: 6px 14px;
+}
+
+.list {
+  margin-top: 28px;
+}
+
+.list-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.list ul {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.link {
+  border: 0;
+  background: none;
+  padding: 4px;
+  color: var(--action);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+.stepper button {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--ground);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.stepper .num {
+  min-width: 56px;
+  text-align: center;
+  font-weight: 700;
+}
+
+.compare {
+  width: 100%;
+  margin-top: 14px;
+  min-height: 52px;
+  font-size: 18px;
+}
+
+.note,
+.error {
+  margin-top: 14px;
+}
+
+app-comparison {
+  display: block;
+  margin-top: 20px;
+}
+
+.old {
+  opacity: 0.5;
+}
