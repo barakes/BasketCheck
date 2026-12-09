@@ -15,6 +15,7 @@ const product = (id: number, weighted = false): Product => ({
   minPrice: 5,
   maxPrice: 6,
   storeCount: 2,
+  promotions: [],
 });
 
 describe('my branches', () => {

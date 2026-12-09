@@ -25,6 +25,15 @@ export interface Product {
   minPrice: number;
   maxPrice: number;
   storeCount: number;
+  /** Promotions on it now in my branches, at most two: so it's clear before adding it that four are worth it. */
+  promotions: Deal[];
+}
+
+export interface Deal {
+  description: string;
+  chainName: string;
+  /** In how many of my branches of that chain. */
+  branches: number;
 }
 
 /** One product in one branch: price is the shelf price, total is after a promotion when one applies. */

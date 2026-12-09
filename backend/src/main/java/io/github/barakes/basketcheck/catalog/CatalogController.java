@@ -3,6 +3,7 @@ package io.github.barakes.basketcheck.catalog;
 import io.github.barakes.basketcheck.Errors;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -35,7 +36,7 @@ public class CatalogController {
      * or by barcode (8 to 14 digits, leading zeros aside).
      */
     @GetMapping("/api/products")
-    public List<Catalog.Product> search(@RequestParam String q,
+    public List<Catalog.Found> search(@RequestParam String q,
                                         @RequestParam(required = false) List<Long> stores,
                                         @RequestParam(defaultValue = "20") int limit) {
         String search = q.strip().replaceAll("\\s+", " ");
@@ -49,12 +50,18 @@ public class CatalogController {
 
         // A barcode, maybe with a scanner's leading zeros: 8 to 14 digits once they're gone.
         String digits = search.replaceFirst("^0+(?=\\d)", "");
+        List<Catalog.Product> found;
         if (search.matches("\\d+") && digits.length() >= 8 && digits.length() <= 14) {
-            return catalog.withCode(digits, mine);
+            found = catalog.withCode(digits, mine);
+        } else {
+            List<String> words = Arrays.stream(search.split(" ")).limit(6).toList();
+            found = catalog.withAllWords(words, mine, limit);
+            if (found.isEmpty()) {
+                found = catalog.similar(search, mine, limit);
+            }
         }
-        List<String> words = Arrays.stream(search.split(" ")).limit(6).toList();
-        List<Catalog.Product> found = catalog.withAllWords(words, mine, limit);
-        return found.isEmpty() ? catalog.similar(search, mine, limit) : found;
+        Map<Long, List<Catalog.Deal>> deals = catalog.deals(found.stream().map(Catalog.Product::id).toList(), mine);
+        return found.stream().map(p -> Catalog.Found.of(p, deals.getOrDefault(p.id(), List.of()))).toList();
     }
 
     /** One product's price in every branch (or in the chosen ones), cheapest first. */

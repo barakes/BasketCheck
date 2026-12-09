@@ -41,6 +41,14 @@
                 <span class="num">{{ priceRange(p.minPrice, p.maxPrice) }} ₪</span>
                 <span class="muted">, {{ inBranches(p.storeCount) }}</span>
               </span>
+              @for (deal of p.promotions; track $index) {
+                <span class="deal">
+                  במבצע ב{{ deal.chainName }}: {{ deal.description }}
+                  @if (deal.branches > 1) {
+                    <span class="muted">({{ branches(deal.branches) }})</span>
+                  }
+                </span>
+              }
             </div>
             <div class="take">
               @if (basket.quantityOf(p.id); as q) {

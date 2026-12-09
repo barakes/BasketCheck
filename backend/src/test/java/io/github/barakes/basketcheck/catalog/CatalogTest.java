@@ -122,6 +122,30 @@ class CatalogTest {
                 .andExpect(jsonPath("$", hasSize(0)));
     }
 
+    private void promotion(long store, long product, String description, String ends) {
+        long id = db.sql("""
+                        insert into promotions (store_id, chain_promotion_id, description, ends_at, min_qty, bundle_price)
+                        values (?, ?, ?, now() + cast(? as interval), 2, 10) returning id
+                        """).params(store, description, description, ends).query(Long.class).single();
+        db.sql("insert into promotion_products (promotion_id, product_id) values (?, ?)").params(id, product).update();
+    }
+
+    @Test
+    void searchShowsThePromotionsOnNow() throws Exception {
+        promotion(ramiLevy, milk, "חלב 2 ב-10", "1 day");
+        promotion(shufersal, milk, "חלב שנגמר", "-1 day");
+
+        mvc.perform(get("/api/products").param("q", "חלב תנובה 3%"))
+                .andExpect(jsonPath("$[0].promotions", hasSize(1)))
+                .andExpect(jsonPath("$[0].promotions[0].description").value("חלב 2 ב-10"))
+                .andExpect(jsonPath("$[0].promotions[0].chainName").value("רמי לוי"))
+                .andExpect(jsonPath("$[0].promotions[0].branches").value(1));
+
+        // Only in my branches: Rami Levy isn't one of them here.
+        mvc.perform(get("/api/products").param("q", "חלב תנובה 3%").param("stores", String.valueOf(shufersal)))
+                .andExpect(jsonPath("$[0].promotions", hasSize(0)));
+    }
+
     @Test
     void closestNamesWhenThereIsATypo() throws Exception {
         mvc.perform(get("/api/products").param("q", "במבה אסם"))

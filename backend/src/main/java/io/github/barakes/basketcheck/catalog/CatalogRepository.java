@@ -1,6 +1,10 @@
 package io.github.barakes.basketcheck.catalog;
 
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
@@ -81,6 +85,44 @@ public class CatalogRepository {
             query = query.param("stores", stores);
         }
         return query.query(Catalog.Product.class).list();
+    }
+
+    /** One row of deals(): a promotion's description in one chain, for one product. */
+    record DealRow(long productId, String description, String chainName, int branches) {
+    }
+
+    /**
+     * The promotions on now for these products, in these branches (all, when none are given).
+     * The same promotion in many branches of a chain is one deal; the cheapest per unit first, at most two a product.
+     */
+    public Map<Long, List<Catalog.Deal>> deals(Collection<Long> products, List<Long> stores) {
+        if (products.isEmpty()) {
+            return Map.of();
+        }
+        String sql = """
+                select pp.product_id, p.description, c.name as chain_name, count(*) as branches
+                from promotion_products pp
+                join promotions p on p.id = pp.promotion_id
+                join stores s on s.id = p.store_id
+                join chains c on c.id = s.chain_id
+                where pp.product_id in (:products)
+                  and (p.starts_at is null or p.starts_at <= now()) and p.ends_at > now()
+                """ + (stores.isEmpty() ? "" : " and p.store_id in (:stores)") + """
+                 group by pp.product_id, p.description, c.name
+                 order by pp.product_id, min(p.bundle_price / p.min_qty), c.name
+                """;
+        JdbcClient.StatementSpec query = db.sql(sql).param("products", products);
+        if (!stores.isEmpty()) {
+            query = query.param("stores", stores);
+        }
+        Map<Long, List<Catalog.Deal>> deals = new HashMap<>();
+        for (DealRow row : query.query(DealRow.class).list()) {
+            List<Catalog.Deal> list = deals.computeIfAbsent(row.productId(), id -> new ArrayList<>());
+            if (list.size() < 2) {
+                list.add(new Catalog.Deal(row.description(), row.chainName(), row.branches()));
+            }
+        }
+        return deals;
     }
 
     public boolean productExists(long id) {

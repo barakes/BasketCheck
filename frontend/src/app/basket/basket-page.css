@@ -78,6 +78,23 @@ ul {
   white-space: nowrap;
 }
 
+/* A small shelf label: the same yellow as the totals, since a promotion is about price. */
+.deal {
+  justify-self: start;
+  margin-top: 4px;
+  padding: 1px 8px;
+  border-radius: 2px 2px 6px 6px;
+  background: var(--tag);
+  color: var(--tag-ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.deal .muted {
+  color: inherit;
+  font-weight: 400;
+}
+
 .take {
   display: flex;
   align-items: center;

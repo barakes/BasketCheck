@@ -19,6 +19,7 @@ const milk: Product = {
   minPrice: 6.5,
   maxPrice: 7.1,
   storeCount: 2,
+  promotions: [],
 };
 
 const answer: Comparison = {
@@ -117,6 +118,19 @@ describe('the basket page', () => {
     fixture.detectChanges();
     expect(TestBed.inject(MyBasket).quantityOf(10)).toBe(2);
     expect(page.querySelector('.list')!.textContent).toContain('הרשימה (1)');
+  });
+
+  it('shows a product’s promotions in my branches', async () => {
+    localStorage.setItem('basketcheck.stores', '[3,1]');
+    const { fixture, page } = await open();
+    await search(fixture, page, 'חלב');
+    http.expectOne((r) => r.url === '/api/products').flush([
+      { ...milk, promotions: [{ description: 'חלב 2 ב-12', chainName: 'שופרסל', branches: 2 }] },
+    ]);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const deal = page.querySelector('.found .deal')!.textContent!.replace(/\s+/g, ' ').trim();
+    expect(deal).toBe('במבצע בשופרסל: חלב 2 ב-12 (2 סניפים)');
   });
 
   it('says when nothing was found', async () => {
