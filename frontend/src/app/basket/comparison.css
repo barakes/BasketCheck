@@ -46,6 +46,10 @@
   font-weight: 600;
 }
 
+.ties {
+  font-size: 15px;
+}
+
 details {
   margin-top: 8px;
 }

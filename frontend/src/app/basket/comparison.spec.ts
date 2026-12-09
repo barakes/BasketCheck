@@ -46,6 +46,16 @@ describe('what the comparison says', () => {
     expect(v.splitSaving).toBe(2.8);
   });
 
+  it('names the branches that are just as cheap', () => {
+    const answer: Comparison = {
+      stores: [store(1, 5.9), store(2, 5.9), store(3, 5.9), store(4, 6.1), store(5, 5.9, [9])],
+      split: { total: 5.9, picks: [pick(8, 1, 5.9)], missing: [] },
+    };
+    const v = verdict(answer);
+    expect(v.best?.storeId).toBe(1);
+    expect(v.ties.map((s) => s.storeId)).toEqual([2, 3]); // not 5: it lacks something
+  });
+
   it('has no best when no branch has the whole list', () => {
     const answer: Comparison = {
       stores: [store(1, 20, [9]), store(2, 18, [8])],

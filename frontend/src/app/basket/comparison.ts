@@ -9,6 +9,8 @@ export interface Verdict {
   best: StoreBasket | null;
   /** The rest, best first: complete ones, then the ones missing something. */
   others: StoreBasket[];
+  /** Other complete baskets at exactly the best's price: as cheap, so the label says so. */
+  ties: StoreBasket[];
   /** How much the best saves against the dearest complete basket. */
   saving: number;
   /** Buying in several branches is cheaper than the best one alone. */
@@ -20,13 +22,14 @@ export function verdict(answer: Comparison): Verdict {
   const complete = answer.stores.filter((s) => s.missing.length === 0);
   const best = complete[0] ?? null;
   const others = answer.stores.filter((s) => s !== best);
+  const ties = best ? complete.filter((s) => s !== best && s.total === best.total) : [];
   const dearest = complete.at(-1);
   const saving = best && dearest ? round(dearest.total - best.total) : 0;
   const branchesInSplit = new Set(answer.split.picks.map((p) => p.storeId)).size;
   const splitSaving = best ? round(best.total - answer.split.total) : 0;
   const splitWorthIt =
     branchesInSplit > 1 && answer.split.missing.length === 0 && (best === null || splitSaving > 0);
-  return { best, others, saving, splitWorthIt, splitSaving };
+  return { best, others, ties, saving, splitWorthIt, splitSaving };
 }
 
 function round(n: number): number {

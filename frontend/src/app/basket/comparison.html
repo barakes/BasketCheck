@@ -9,6 +9,14 @@
       <p class="where">
         <strong>{{ best.chainName }}</strong> {{ best.storeName }}, {{ best.city }}
       </p>
+      @if (result.ties.length) {
+        <p class="ties">
+          ובאותו מחיר גם ב:
+          @for (tie of result.ties; track tie.storeId; let last = $last) {
+            <strong>{{ tie.chainName }}</strong> {{ tie.storeName }}{{ last ? '' : ', ' }}
+          }
+        </p>
+      }
       <p class="total"><span class="sum">{{ shekels(best.total) }}</span><span class="nis">₪</span></p>
       @if (result.saving > 0) {
         <p class="saving">{{ shekels(result.saving) }} ₪ פחות מהסניף היקר ברשימה שלכם</p>
