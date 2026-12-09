@@ -58,8 +58,18 @@ class ReadersTest {
         // Yochananof's real branch: no city anywhere, only the shopping area's name.
         assertEquals(Optional.of("חיפה"), Region.cityOfBranch(new StoreRow(13, "חוצות המפרץ", "החרושת 10 חוצות המפרץ", "0")));
         assertEquals(Optional.empty(), Region.cityOfBranch(new StoreRow(39, "קרית שמונה", "שדרות תל חי 93", "0")));
+        // Salach Dabach's real branches.
+        assertEquals(Optional.of("חיפה"), Region.cityOfBranch(new StoreRow(19, "צק פוסט", null, "0")));
+        assertEquals(Optional.of("עין המפרץ"), Region.cityOfBranch(new StoreRow(7, "עין המפרץ", "עין המפרץ", "0")));
+        assertEquals(Optional.empty(), Region.cityOfBranch(new StoreRow(13, "באר שבע", "הירדן 1", "0")));
         assertEquals(Optional.empty(), Region.cityOfBranch(new StoreRow(5, "יוחננוף ראשון לציון", "רחוב הנשר 5", "0")));
         assertEquals(Optional.empty(), Region.cityOfBranch(new StoreRow(6, "יוחננוף רמת השרון", null, "0")));
+    }
+
+    @Test
+    void restaurantsAndKitchensAreNotBranches() {
+        assertEquals(Optional.empty(), Region.cityOfBranch(new StoreRow(24, "מסעדה עין המפרץ", null, "0")));
+        assertEquals(Optional.empty(), Region.cityOfBranch(new StoreRow(106, "קיטשיון עין המפרץ", null, "0")));
     }
 
     @Test

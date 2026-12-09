@@ -7,14 +7,14 @@ import java.util.Optional;
 import java.util.regex.Pattern;
 
 /**
- * The cities we cover: Haifa and the Krayot.
+ * The cities we cover: Haifa and the Krayot, and Ein HaMifratz next to them (Salach Dabach's big branch).
  * Chains write a city as a name, spelled in many ways ("קרית ים", "קריית-ים", "ק. ים"),
  * or as its number in the Central Bureau of Statistics list (Haifa is 4000).
  */
 public final class Region {
 
     public static final List<String> CITIES =
-            List.of("חיפה", "קריית אתא", "קריית ביאליק", "קריית מוצקין", "קריית ים", "טירת כרמל", "נשר");
+            List.of("חיפה", "קריית אתא", "קריית ביאליק", "קריית מוצקין", "קריית ים", "טירת כרמל", "נשר", "עין המפרץ");
 
     private static final Map<Integer, String> BY_CODE = Map.of(
             4000, "חיפה",
@@ -31,7 +31,12 @@ public final class Region {
 
     // Well-known places in the area that branches are named after, instead of their city.
     private static final Map<String, String> PLACES = Map.of(
-            "חוצות המפרץ", "חיפה");
+            "חוצות המפרץ", "חיפה",
+            "צ'ק פוסט", "חיפה",
+            "צק פוסט", "חיפה");
+
+    // Branches that sell prepared food, not groceries (Salach Dabach's restaurants and kitchens).
+    private static final Pattern NOT_A_SUPERMARKET = Pattern.compile("מסעדה|קיטשן|קיטשיון");
 
     static {
         for (String city : CITIES) {
@@ -50,8 +55,12 @@ public final class Region {
      * Our spelling of a branch's city, when it is one of ours.
      * Some chains leave the city empty or write 0 (Yochananof), so then it's looked for in the branch's name and address,
      * as a city ("יוחננוף טירת כרמל") or a known place in the area ("חוצות המפרץ").
+     * Restaurants and kitchens that some chains list with their branches are left out.
      */
     public static Optional<String> cityOfBranch(StoreRow store) {
+        if (store.name() != null && NOT_A_SUPERMARKET.matcher(store.name()).find()) {
+            return Optional.empty();
+        }
         Optional<String> city = cityOf(store.city());
         if (city.isPresent() || !unknown(store.city())) {
             return city;

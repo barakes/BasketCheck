@@ -11,8 +11,9 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * The shared "Cerberus" portal (url.publishedprices.co.il) that Rami Levy, Osher Ad, Yochananof and others use.
- * Signing in takes the chain's public user name, an empty password and the page's CSRF token;
+ * The shared "Cerberus" portal (url.publishedprices.co.il) that Rami Levy, Osher Ad, Yochananof, Salach Dabach
+ * and others use.
+ * Signing in takes the chain's public user name, its public password (usually empty) and the page's CSRF token;
  * after that the cookie lets us list and download files.
  */
 final class CerberusSource implements ChainSource {
@@ -27,7 +28,8 @@ final class CerberusSource implements ChainSource {
         Web web = new Web();
         String token = csrf(web.get(BASE + "/login"))
                 .orElseThrow(() -> new IOException("no CSRF token on the portal's sign-in page"));
-        web.postForm(BASE + "/login/user", Map.of("username", chain.portalUser(), "password", "", "csrftoken", token));
+        web.postForm(BASE + "/login/user",
+                Map.of("username", chain.portalUser(), "password", chain.portalPassword(), "csrftoken", token));
         // The file page has a fresh token for the listing call; no token there means the sign-in failed.
         String listToken = csrf(web.get(BASE + "/file"))
                 .orElseThrow(() -> new IOException("could not sign in to the portal as " + chain.portalUser()));

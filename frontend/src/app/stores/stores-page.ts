@@ -5,7 +5,7 @@ import { MAX_STORES, MyStores } from '../core/my-stores';
 import { WAKING, slowAfter } from '../core/slow';
 
 /** The cities in the order people around Haifa think of them. */
-const CITY_ORDER = ['חיפה', 'קריית אתא', 'קריית ביאליק', 'קריית מוצקין', 'קריית ים', 'טירת כרמל', 'נשר'];
+const CITY_ORDER = ['חיפה', 'קריית אתא', 'קריית ביאליק', 'קריית מוצקין', 'קריית ים', 'עין המפרץ', 'טירת כרמל', 'נשר'];
 
 export interface CityGroup {
   city: string;

@@ -209,6 +209,17 @@ class IngestTest {
     }
 
     @Test
+    void salachDabachToo() throws IOException {
+        site.stores(Chain.SALACH_DABACH, portalStores(portalStore(3, "סאלח דבאח קריית ביאליק", "קרית ביאליק")));
+        site.prices(Chain.SALACH_DABACH, 3, prices(3, item("7290004131074", "ItemName", "חלב תנובה 3%", "5.90")));
+
+        ingest.run(List.of(Chain.SALACH_DABACH));
+
+        assertEquals(new BigDecimal("5.90"), price("salachdabach", 3, "7290004131074"));
+        assertEquals("סאלח דבאח", db.sql("select name from chains where id = 'salachdabach'").query(String.class).single());
+    }
+
+    @Test
     void aBranchWithoutAPriceFileIsKeptEmpty() throws IOException {
         site.stores(Chain.YOCHANANOF, portalStores(portalStore(12, "יוחננוף נשר", "נשר")));
 

@@ -12,10 +12,12 @@ BasketCheck reads them every night and turns them into one answer.
 ## Status
 
 - [x] Nightly import (Java, inside the server as a separate run mode, started by GitHub Actions):
-  - Shufersal from its own site; Rami Levy, Osher Ad and Yochananof from the shared portal (sign-in with a CSRF token)
+  - Shufersal from its own site; Rami Levy, Osher Ad, Yochananof and Salach Dabach from the shared portal
+    (sign-in with a CSRF token)
   - Files read as a stream, never whole in memory: gzip, zip (even when named .gz), UTF-8 or UTF-16 whatever the header says,
     and every chain's own element names (ItemName or ItemNm, STOREID or StoreId)
   - Only the branches in the area: Haifa, Kiryat Ata, Kiryat Bialik, Kiryat Motzkin, Kiryat Yam, Tirat Carmel, Nesher,
+    Ein HaMifratz,
     whether the city is written in words (in any spelling) or as its official number
   - The same barcode in two chains is one product, so they can be compared; a chain's internal codes stay its own
   - Price history kept only when a price changes (a PostgreSQL trigger), so it fits a free database
